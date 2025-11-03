@@ -68,3 +68,65 @@ Update title and description:
 ```shell
 curl --header "Content-Type: application/json" --request PUT --data '{"id":4,"name":"New coffee","description":"Great croissants","type":"CAFE","campus":"ALTSTADT","street":"Hauptstraße","houseNumber":"95","postalCode":69117,"city":"Heidelberg"}' http://localhost:8080/api/pos/4 # set correct POS id here and in the body
 ```
+
+## Übungszettel 3, Aufgabe 3.2c: Alle verwendeten Befehle zum senden einer neuen POS an die REST API mittels POST-Request
+
+### 1. Umgebung einrichten und Anwendung starten 
+Zunächst: Desktop Docker öffnen (damit Postgres im Container gestartet werden kann)  
+In das Repository wechseln: 
+```shell 
+cd ~/Documents/Informatik/ISW/ise25-26_assignment03
+```
+
+Und den Postgres-Container starten:
+```shell
+docker run -d -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:17-alpine
+```
+
+In den application path wechseln:
+```shell
+cd application
+```
+
+Und die Anwendung starten (lokaler Webserver wird gestartet):
+```shell
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Das Terminalfenster ist jetzt erstmal blockiert. Wechsle in neues Terminal. 
+
+### 2. Neuen POS-Eintrag über die REST-API createn
+
+Zunächst rufen wir alle bereits eingetragenen POS auf:
+```shell
+curl http://localhost:8080/api/pos
+```
+
+Für die Bäckerei Kohlmann brauchen wir die Infos: name, description, type, campus, street, houseNumber, postalCode, city. Diese holen wir von Google Maps.
+Um für die Bäckerei Kohlmann einen neuen POS anzulegen, schicken wir einen POST-Request an die URL http://localhost:8080/api/pos. Die von Maps extrahierten
+Informationen sind im POST-Request im JSON-Format enthalten:
+```shell
+curl --header "Content-Type: application/json" --request POST --data '{"name":"Bäckerei Kohlmann","description":"Walking distance to KIP","type":"BAKERY","campus":"INF","street":"Im Neuenheimer Feld","houseNumber":"370","postalCode":69120,"city":"Heidelberg"}' http://localhost:8080/api/pos
+```
+
+Der Server trägt das empfangene POS dann in die Datenbank ein.
+
+### 3. POS-Eintrag prüfen
+
+Mittels
+```shell
+curl http://localhost:8080/api/pos
+```
+
+können wir den Inhalt der Datenbank nochmal einsehen und sicherstellen, dass die Bäckerei Kohlmann auch eingetragen ist. 
+Alternativ können wir die POS ID (welche im JSON-Objekt in der Antwort des Servers beim Anlegen des neuen POS-Eintrags enthalten war) verwenden:
+
+```shell
+curl http://localhost:8080/api/pos/5
+```
+
+### 4. README.md bearbeiten
+
+```shell
+nano README.md 
+```
